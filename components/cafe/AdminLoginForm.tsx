@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { loginAdmin } from "@/app/admin/actions";
 
 type Props = {
   onSuccess: () => void;
@@ -16,20 +15,18 @@ type Props = {
 export function AdminLoginForm({ onSuccess }: Props) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
     setError(null);
 
-    const res = await loginAdmin(password);
+    const correctPassword = process.env.NEXT_PUBLIC_ADMIN_PASSWORD;
 
-    if (res.success) {
+    if (password === correctPassword) {
+      sessionStorage.setItem("cafe_admin_auth", "true");
       onSuccess();
     } else {
-      setError(res.error || "ログインに失敗しました。");
-      setIsLoading(false);
+      setError("パスワードが正しくありません。");
     }
   };
 
@@ -78,10 +75,9 @@ export function AdminLoginForm({ onSuccess }: Props) {
 
               <Button
                 type="submit"
-                disabled={isLoading}
                 className="w-full bg-amber-700 hover:bg-amber-800 text-white"
               >
-                {isLoading ? "確認中..." : "ログイン"}
+                ログイン
               </Button>
             </form>
           </CardContent>

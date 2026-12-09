@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/table";
 import { AdminCalendar, Reservation } from "@/components/cafe/AdminCalendar";
 import { AdminLoginForm } from "@/components/cafe/AdminLoginForm";
-import { checkAdminAuth, logoutAdmin } from "@/app/admin/actions";
+// import { checkAdminAuth, logoutAdmin } from "@/app/admin/actions";
 
 export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
@@ -62,18 +62,16 @@ export default function AdminPage() {
   };
 
   // 初回表示時に認証チェック＆データ取得
-  useEffect(() => {
-    const init = async () => {
-      const authed = await checkAdminAuth();
-      setIsAuthenticated(authed);
-      if (authed) {
-        await loadReservations();
-      } else {
-        setIsLoading(false);
-      }
-    };
-    void init();
+    useEffect(() => {
+    const authed = sessionStorage.getItem("cafe_admin_auth") === "true";
+    setIsAuthenticated(authed);
+    if (authed) {
+      void loadReservations();
+    } else {
+      setIsLoading(false);
+    }
   }, []);
+
 
   const handleLoginSuccess = () => {
     setIsAuthenticated(true);
@@ -81,8 +79,8 @@ export default function AdminPage() {
     void loadReservations();
   };
 
-  const handleLogout = async () => {
-    await logoutAdmin();
+   const handleLogout = () => {
+    sessionStorage.removeItem("cafe_admin_auth");
     setIsAuthenticated(false);
     setReservations([]);
   };
